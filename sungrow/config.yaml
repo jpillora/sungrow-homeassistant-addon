@@ -1,0 +1,24 @@
+name: Sungrow iSolarCloud
+version: "0.1.0"
+slug: sungrow
+description: Current iSolarCloud device telemetry via Home Assistant MQTT discovery
+url: https://github.com/jpillora/sungrow-homeassistant-addon
+image: ghcr.io/jpillora/sungrow-homeassistant-addon
+arch:
+  - aarch64
+  - amd64
+startup: application
+init: false
+hassio_api: true
+services:
+  - mqtt:need
+options:
+  username: ""
+  password: ""
+  poll_interval: 60
+schema:
+  username: str
+  password: password
+  poll_interval: int(1,)
+  host: str?
+  app_key: password?
