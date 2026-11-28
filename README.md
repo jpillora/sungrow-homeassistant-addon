@@ -6,10 +6,10 @@ The add-on polls current inventory and readings. It keeps one current snapshot p
 
 ## Install
 
-1. Set up Home Assistant's MQTT integration and start a broker add-on that provides the Supervisor MQTT service, such as Mosquitto broker.
+1. Start a broker add-on that provides the Supervisor MQTT service, such as Mosquitto broker. Enable discovery in the Home Assistant MQTT integration with the default `homeassistant` prefix.
 2. Add this repository to the Home Assistant Add-on Store. [Add repository](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fjpillora%2Fsungrow-homeassistant-addon)
 3. Install **Sungrow iSolarCloud**. Enter your iSolarCloud username and password under **Configuration**, save, and start the add-on.
-4. Find the devices under **Settings → Devices & services → MQTT**. The add-on uses Home Assistant's default `homeassistant` discovery prefix.
+4. Find the devices under **Settings → Devices & services → MQTT**.
 
 ## Configuration
 
