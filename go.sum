@@ -9,6 +9,8 @@ github.com/jpillora/ipflare v1.1.0/go.mod h1:F4bu75apoXegPhhykhiI+ZoG+4n4hnLTLZh
 github.com/jpillora/opts v1.2.0/go.mod h1:7p7X/vlpKZmtaDFYKs956EujFqA6aCrOkcCaS6UBcR4=
 github.com/jpillora/sungrow-go-sdk v0.0.0-20261128001502-b453cf0e6982 h1:cOTlLwdVosps1zY9aZVP6/0ObglfR6SForhvD1xRRDk=
 github.com/jpillora/sungrow-go-sdk v0.0.0-20261128001502-b453cf0e6982/go.mod h1:eYXJYscWataql+gblM/RWeAP9vZMIoi4DRFBtdppmPg=
+github.com/jpillora/sungrow-go-sdk v0.1.0 h1:eP9AOOZGZ7fpbEbi/1NyERSEmAZcHRL0S5TeKCsJI74=
+github.com/jpillora/sungrow-go-sdk v0.1.0/go.mod h1:eYXJYscWataql+gblM/RWeAP9vZMIoi4DRFBtdppmPg=
 github.com/posener/complete v1.2.2-0.20190308074557-af07aa5181b3/go.mod h1:6gapUrK/U1TAN7ciCoNRIdVC5sbdBTUh1DKN0g6uH7E=
 golang.org/x/net v0.44.0 h1:evd8IRDyfNBMBTTY5XRF1vaZlD+EmWx6x8PkhR04H/I=
 golang.org/x/net v0.44.0/go.mod h1:ECOoLqd5U3Lhyeyo/QDCEVQ4sNgYsqvCZ722XogGieY=

@@ -4,7 +4,7 @@ go 1.25
 
 require (
 	github.com/eclipse/paho.mqtt.golang v1.5.1
-	github.com/jpillora/sungrow-go-sdk v0.0.0-20261128001502-b453cf0e6982
+	github.com/jpillora/sungrow-go-sdk v0.1.0
 )
 
 require (
