@@ -105,6 +105,9 @@ func TestPollInterval(t *testing.T) {
 		{"default", `{"username":"test","password":"test"}`, 60},
 		{"configured", `{"username":"test","password":"test","poll_interval":7}`, 7},
 		{"invalid", `{"username":"test","password":"test","poll_interval":0}`, 0},
+		{"local without credentials", `{"local_address":"192.0.2.1:502"}`, 60},
+		{"local without port", `{"local_address":"192.0.2.1"}`, 0},
+		{"cloud without credentials", `{}`, 0},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "options.json")

@@ -12,7 +12,7 @@ import (
 )
 
 type account struct {
-	config sungrow.Config
+	config sungrow.CloudConfig
 	client *sungrow.Client
 }
 

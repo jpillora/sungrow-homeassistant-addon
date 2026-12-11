@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"math"
+	"net"
 	"os"
 	"os/signal"
 	"syscall"
@@ -25,6 +26,8 @@ type options struct {
 	PollInterval int64  `json:"poll_interval"`
 	Host         string `json:"host"`
 	AppKey       string `json:"app_key"`
+	LocalAddress string `json:"local_address"`
+	LocalUnitID  uint8  `json:"local_unit_id"`
 }
 
 func main() {
@@ -44,24 +47,32 @@ func run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	accountID := topicID(config.Username)
+	cloud := account{config: sungrow.CloudConfig{
+		Username: config.Username, Password: config.Password,
+		Host: config.Host, AppKey: config.AppKey,
+	}}
+	current := cloud.current
+	source, accountID := "iSolarCloud", topicID(config.Username)
+	if config.LocalAddress != "" {
+		local := sungrow.LocalConfig{Address: config.LocalAddress, UnitID: config.LocalUnitID}
+		source, accountID = "local Modbus", topicID("local", local.Address, fmt.Sprint(local.UnitID))
+		current = func(ctx context.Context) (map[string]record, error) {
+			return currentLocal(ctx, local, "sungrow_"+accountID)
+		}
+	}
 	mqtt, err := connectPublisher(ctx, broker, accountID, dataDir+"/discovery.json")
 	if err != nil {
 		return err
 	}
 	defer mqtt.close()
 
-	cloud := account{config: sungrow.Config{
-		Username: config.Username, Password: config.Password,
-		Host: config.Host, AppKey: config.AppKey,
-	}}
 	interval := time.Duration(config.PollInterval) * time.Second
-	log.Printf("Polling current Sungrow devices every %s", interval)
+	log.Printf("Polling Sungrow via %s every %s", source, interval)
 	for {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		devices, err := cloud.current(ctx)
+		devices, err := current(ctx)
 		if err == nil {
 			err = mqtt.sync(ctx, devices)
 		}
@@ -84,7 +95,7 @@ func run(ctx context.Context) error {
 }
 
 func readOptions(path string) (options, error) {
-	config := options{PollInterval: 60}
+	config := options{PollInterval: 60, LocalUnitID: 1}
 	body, err := os.ReadFile(path)
 	if err != nil {
 		return options{}, fmt.Errorf("read add-on options: %w", err)
@@ -92,7 +103,15 @@ func readOptions(path string) (options, error) {
 	if err := json.Unmarshal(body, &config); err != nil {
 		return options{}, fmt.Errorf("decode add-on options: %w", err)
 	}
-	if config.Username == "" || config.Password == "" {
+	if config.LocalAddress != "" {
+		host, port, err := net.SplitHostPort(config.LocalAddress)
+		if err != nil || host == "" || port == "" {
+			return options{}, errors.New("local_address must be in host:port form")
+		}
+		if config.LocalUnitID == 0 {
+			return options{}, errors.New("local_unit_id must be between 1 and 255")
+		}
+	} else if config.Username == "" || config.Password == "" {
 		return options{}, errors.New("set the iSolarCloud username and password in the add-on options")
 	}
 	if config.PollInterval < 1 || config.PollInterval > math.MaxInt64/int64(time.Second) {
