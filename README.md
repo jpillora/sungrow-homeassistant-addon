@@ -20,7 +20,7 @@ The add-on polls current inventory and readings. It keeps one current snapshot p
 | `poll_interval` | Seconds between polls. Defaults to 60. |
 | `host` | Optional iSolarCloud gateway URL |
 | `app_key` | Optional legacy application key override |
-| `local_address` | Optional dongle address in `host:port` form, for example `192.168.1.50:502`. Enables local Modbus polling. |
+| `local_address` | Optional dongle hostname or IP, for example `192.168.1.50`. Enables local Modbus polling on port 502 by default. Use `host:port` to select another port. |
 | `local_unit_id` | Optional Modbus unit ID. Defaults to 1. |
 
 The SDK discovers a nearby gateway and supplies the legacy Android application key when the optional fields are empty. Set `host` to the gateway where your account is registered if you need a specific region.
@@ -31,7 +31,7 @@ With `local_address` set, the add-on reads total active power (W) and today's yi
 
 ```sh
 go test ./...
-docker build --build-arg VERSION=0.2.0 -t sungrow-homeassistant-addon .
+docker build --build-arg VERSION=0.2.1 -t sungrow-homeassistant-addon .
 ```
 
 The final image uses `scratch` with a static Go executable and the CA certificates used by HTTPS. A Git tag matching the version in `sungrow/config.yaml` publishes the AMD64 and ARM64 image to GitHub Container Registry. [Container package](https://github.com/users/jpillora/packages/container/package/sungrow-homeassistant-addon)

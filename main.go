@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"log"
 	"math"
-	"net"
 	"os"
 	"os/signal"
 	"syscall"
@@ -104,10 +103,11 @@ func readOptions(path string) (options, error) {
 		return options{}, fmt.Errorf("decode add-on options: %w", err)
 	}
 	if config.LocalAddress != "" {
-		host, port, err := net.SplitHostPort(config.LocalAddress)
-		if err != nil || host == "" || port == "" {
-			return options{}, errors.New("local_address must be in host:port form")
+		address, err := (sungrow.LocalConfig{Address: config.LocalAddress}).TCPAddress()
+		if err != nil {
+			return options{}, fmt.Errorf("local_address: %w", err)
 		}
+		config.LocalAddress = address
 		if config.LocalUnitID == 0 {
 			return options{}, errors.New("local_unit_id must be between 1 and 255")
 		}

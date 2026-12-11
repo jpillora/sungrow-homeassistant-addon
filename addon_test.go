@@ -97,17 +97,19 @@ func TestSnapshotPreservesPropertiesAndStablePoints(t *testing.T) {
 	}
 }
 
-func TestPollInterval(t *testing.T) {
+func TestReadOptions(t *testing.T) {
 	for _, test := range []struct {
-		name, body string
-		want       int64
+		name, body, address string
+		interval            int64
 	}{
-		{"default", `{"username":"test","password":"test"}`, 60},
-		{"configured", `{"username":"test","password":"test","poll_interval":7}`, 7},
-		{"invalid", `{"username":"test","password":"test","poll_interval":0}`, 0},
-		{"local without credentials", `{"local_address":"192.0.2.1:502"}`, 60},
-		{"local without port", `{"local_address":"192.0.2.1"}`, 0},
-		{"cloud without credentials", `{}`, 0},
+		{"default interval", `{"username":"test","password":"test"}`, "", 60},
+		{"configured interval", `{"username":"test","password":"test","poll_interval":7}`, "", 7},
+		{"invalid interval", `{"username":"test","password":"test","poll_interval":0}`, "", 0},
+		{"explicit default port", `{"local_address":"192.0.2.1:502"}`, "192.0.2.1:502", 60},
+		{"omitted port", `{"local_address":"192.0.2.1"}`, "192.0.2.1:502", 60},
+		{"custom port", `{"local_address":"192.0.2.1:1502"}`, "192.0.2.1:1502", 60},
+		{"empty port", `{"local_address":"192.0.2.1:"}`, "", 0},
+		{"cloud without credentials", `{}`, "", 0},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			path := filepath.Join(t.TempDir(), "options.json")
@@ -115,8 +117,8 @@ func TestPollInterval(t *testing.T) {
 				t.Fatal(err)
 			}
 			config, err := readOptions(path)
-			if (err == nil) != (test.want != 0) || config.PollInterval != test.want {
-				t.Fatalf("interval = %d, error = %v", config.PollInterval, err)
+			if (err == nil) != (test.interval != 0) || config.PollInterval != test.interval || config.LocalAddress != test.address {
+				t.Fatalf("interval = %d, local address = %q, error = %v", config.PollInterval, config.LocalAddress, err)
 			}
 		})
 	}
